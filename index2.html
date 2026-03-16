@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATM Menu</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 1.5rem;
+      max-width: 480px;
+      margin: auto;
+    }
+
+    button {
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    pre {
+      background: #f7f7f7;
+      padding: 1rem;
+      border-radius: 8px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>ATM Menu (JavaScript)</h1>
+  <p>
+    Click the button below to open the ATM menu. The menu will repeat until you choose
+    <strong>Exit</strong>.
+  </p>
+  <button id="atmButton" onclick="startATM()">Start ATM</button>
+  <pre id="output"></pre>
+
+  <script>
+    function startATM() {
+      let balance = 1000;
+      let choice;
+      const outputEl = document.getElementById("output");
+
+      function log(text) {
+        outputEl.textContent += text + "\n";
+      }
+
+      outputEl.textContent = "";
+
+      do {
+        // Show the menu
+        choice = prompt(
+          "ATM Menu:\n1) Check balance\n2) Deposit\n3) Withdraw\n4) Exit\n\nEnter your choice (1-4):"
+        );
+
+        switch (choice) {
+          case "1":
+            log(`Current balance: $${balance.toFixed(2)}`);
+            break;
+          case "2": {
+            const depositInput = prompt("Enter amount to deposit:");
+            const deposit = parseFloat(depositInput);
+            if (!Number.isFinite(deposit) || deposit <= 0) {
+              log("Deposit cancelled or invalid amount.");
+              break;
+            }
+            balance += deposit;
+            log(`Deposited $${deposit.toFixed(2)}. New balance: $${balance.toFixed(2)}`);
+            break;
+          }
+          case "3": {
+            const withdrawInput = prompt("Enter amount to withdraw:");
+            const withdraw = parseFloat(withdrawInput);
+            if (!Number.isFinite(withdraw) || withdraw <= 0) {
+              log("Withdrawal cancelled or invalid amount.");
+              break;
+            }
+            if (withdraw > balance) {
+              log("Insufficient funds.");
+              break;
+            }
+            balance -= withdraw;
+            log(`Withdrew $${withdraw.toFixed(2)}. New balance: $${balance.toFixed(2)}`);
+            break;
+          }
+          case "4":
+            log("Exiting ATM. Have a nice day!");
+            break;
+          default:
+            log("Invalid choice. Please enter 1, 2, 3, or 4.");
+        }
+      } while (choice !== "4");
+    }
+  </script>
+</body>
+</html>

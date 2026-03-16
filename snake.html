@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake Game</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: #111;
+      color: #fff;
+    }
+
+    #game {
+      border: 3px solid #4caf50;
+      background: #000;
+    }
+
+    #controls {
+      margin-top: 1rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      padding: 0.55rem 1rem;
+      border: none;
+      border-radius: 6px;
+      background: #4caf50;
+      color: #111;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #score {
+      margin-top: 0.7rem;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Snake Game</h1>
+  <canvas id="game" width="400" height="400"></canvas>
+  <div id="score">Score: 0</div>
+  <div id="controls">
+    <button id="startBtn">Start</button>
+    <button id="pauseBtn" disabled>Pause</button>
+    <button id="resetBtn" disabled>Reset</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const gridSize = 20;
+    const tileCount = canvas.width / gridSize;
+
+    let snake;
+    let food;
+    let direction;
+    let nextDirection;
+    let score;
+    let gameLoopId;
+    let running = false;
+
+    function resetGame() {
+      snake = [{ x: 8, y: 8 }];
+      direction = { x: 0, y: 0 };
+      nextDirection = { x: 0, y: 0 };
+      score = 0;
+      placeFood();
+      updateScore();
+      running = false;
+      clearTimeout(gameLoopId);
+      pauseBtn.disabled = true;
+      resetBtn.disabled = true;
+      startBtn.disabled = false;
+      draw();
+    }
+
+    function startGame() {
+      if (running) return;
+      if (direction.x === 0 && direction.y === 0) {
+        direction = { x: 1, y: 0 };
+      }
+      running = true;
+      startBtn.disabled = true;
+      pauseBtn.disabled = false;
+      resetBtn.disabled = false;
+      gameLoop();
+    }
+
+    function pauseGame() {
+      running = false;
+      pauseBtn.disabled = true;
+      startBtn.disabled = false;
+      clearTimeout(gameLoopId);
+    }
+
+    function gameOver() {
+      running = false;
+      pauseBtn.disabled = true;
+      startBtn.disabled = true;
+      resetBtn.disabled = false;
+      ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#fff";
+      ctx.font = "24px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("Game Over", canvas.width / 2, canvas.height / 2 - 10);
+      ctx.font = "16px system-ui";
+      ctx.fillText("Press Reset to try again", canvas.width / 2, canvas.height / 2 + 20);
+    }
+
+    function placeFood() {
+      const max = tileCount - 1;
+      food = {
+        x: Math.floor(Math.random() * (max + 1)),
+        y: Math.floor(Math.random() * (max + 1)),
+      };
+
+      // Make sure food isn't placed on the snake
+      if (snake.some(segment => segment.x === food.x && segment.y === food.y)) {
+        placeFood();
+      }
+    }
+
+    function updateScore() {
+      scoreEl.textContent = `Score: ${score}`;
+    }
+
+    function gameLoop() {
+      if (!running) return;
+
+      // Update direction
+      if (nextDirection.x !== 0 || nextDirection.y !== 0) {
+        direction = nextDirection;
+      }
+
+      // Move snake
+      const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+
+      // Wrap around screen
+      head.x = (head.x + tileCount) % tileCount;
+      head.y = (head.y + tileCount) % tileCount;
+
+      // Collision with self
+      if (snake.some(segment => segment.x === head.x && segment.y === head.y)) {
+        gameOver();
+        return;
+      }
+
+      snake.unshift(head);
+
+      // Eat food
+      if (head.x === food.x && head.y === food.y) {
+        score += 1;
+        updateScore();
+        placeFood();
+      } else {
+        snake.pop();
+      }
+
+      draw();
+
+      gameLoopId = setTimeout(gameLoop, 120);
+    }
+
+    function draw() {
+      ctx.fillStyle = "#111";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw food
+      ctx.fillStyle = "#f44336";
+      ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize, gridSize);
+
+      // Draw snake
+      ctx.fillStyle = "#4caf50";
+      snake.forEach((segment, index) => {
+        ctx.fillStyle = index === 0 ? "#a5d6a7" : "#4caf50";
+        ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize, gridSize);
+      });
+    }
+
+    function handleKey(e) {
+      const key = e.key;
+      if (!running && key === "ArrowUp") {
+        startGame();
+      }
+
+      const directions = {
+        ArrowUp: { x: 0, y: -1 },
+        ArrowDown: { x: 0, y: 1 },
+        ArrowLeft: { x: -1, y: 0 },
+        ArrowRight: { x: 1, y: 0 },
+      };
+
+      const next = directions[key];
+      if (!next) return;
+
+      // Prevent reversing direction
+      if (direction.x + next.x === 0 && direction.y + next.y === 0) return;
+
+
+      nextDirection = next;
+    }
+
+    document.addEventListener("keydown", handleKey);
+    startBtn.addEventListener("click", startGame);
+    pauseBtn.addEventListener("click", pauseGame);
+    resetBtn.addEventListener("click", resetGame);
+
+    resetGame();
+  </script>
+</body>
+</html>

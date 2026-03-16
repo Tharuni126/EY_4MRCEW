@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOM</title>
+</head>
+<body>
+    <h1>calculator</h1>
+    <pre></pre>
+    Enter first number:
+    <input type="number" id="num1">
+    Enter second number:
+    <input type="number" id="num2"
+    <button
+     onclick="addNumbers()">Add</button>
+    <p id="result"></p>
+    <button onclick="subtractNumbers()">Subtract</button>
+    <p id="result"></p>
+    <button onclick="multiplyNumbers()">Multiply</button>
+    <p id="result"></p>
+    <button onclick="divideNumbers()">Divide</button>
+    <p id="result"></p>
+    </pre>
+    <script>
+        function addNumbers(){
+var num1=parseFloat(document.getElementById("num1").value);
+var num2=parseFloat(document.getElefmentById("num2").value);
+var result = num1 + num2;
+document.getElementById("result").textContent = "Result: "+ result;
+}
+function subtractNumbers(){
+var num1=parseFloat(document.getElementById("num1").value);
+var num2=parseFloat(document.getElefmentById("num2").value);
+var result = num1 - num2;
+document.getElementById("result").textContent = "Result: "+ result;
+}
+function multiplyNumbers(){
+var num1=parseFloat(document.getElementById("num1").value);
+var num2=parseFloat(document.getElefmentById("num2").value);
+var result = num1 * num2;
+document.getElementById("result").textContent = "Result: "+ result;
+}
+function divideNumbers(){
+var num1=parseFloat(document.getElementById("num1").value);
+var num2=parseFloat(document.getElefmentById("num2").value);
+var result = num1 / num2;
+document.getElementById("result").textContent = "Result: "+ result;
+}
+    </script>
+</body>
+</html>
